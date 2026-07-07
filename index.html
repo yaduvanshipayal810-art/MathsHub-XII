@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class XII Mathematics Hub | CBSE Board & JEE Preparation</title>
+  <meta name="description" content="Free CBSE Class 12 Mathematics study material, NCERT questions, previous year papers, MCQs, case studies and JEE preparation resources." />
+  <meta name="keywords" content="Class 12 Maths, CBSE Board Exam, JEE Maths, NCERT Solutions, MCQ, Previous Year Questions, Assertion Reasoning" />
+  <meta name="author" content="MathsHub XII" />
+  <meta property="og:title" content="Class XII Mathematics Hub" />
+  <meta property="og:description" content="Free CBSE Class 12 Maths — NCERT, PYQ, Formulas, Board & JEE Prep" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React & Babel (CDN) -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Data Files (plain JS globals — work fine over file://) -->
+  <script src="data/chapters.js"></script>
+  <script src="data/ncertQuestions.js"></script>
+  <script src="data/pyqQuestions.js"></script>
+  <script src="data/curriculum.js"></script>
+  <script src="data/stats.js"></script>
+
+  <!-- React App (JSX inlined so it works over file:// without a server) -->
+  <script type="text/babel">
+// ============================================================
+// CLASS XII MATHEMATICS HUB — COMPLETE REACT APPLICATION
+// ============================================================
+
+const { useState, useEffect, useRef, useCallback, useMemo } = React;
+
+// ============================================================
+// ICONS
+// ============================================================
+const Icon = ({ name, size = 18, className = "" }) => {
+  const icons = {
+    home: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
+    book: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>,
+    clock: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+    graduation: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>,
+    search: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+    moon: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>,
+    sun: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>,
+    menu: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>,
+    x: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>,
+    chevronDown: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9"/></svg>,
+    chevronRight: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>,
+    star: <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+    zap: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>,
+    fileText: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>,
+    layers: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>,
+    plus: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+    info: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>,
+    calendar: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
+    send: <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>,
+  };
+  return <span className={className} style={{ display:'inline-flex', alignItems:'center' }}>{icons[name] || null}</span>;
+};
+
+// ============================================================
+// HASH ROUTER
+// ============================================================
+const RouterContext = React.createContext(null);
+function Router({ children }) {
+  const [path, setPath] = useState(window.location.hash.slice(1) || '/');
+  useEffect(() => {
+    const onHash = () => setPath(window.location.hash.slice(1) || '/');
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  const navigate = useCallback((to) => {
+    window.location.hash = to;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+  return <RouterContext.Provider value={{ path, navigate }}>{children}</RouterContext.Provider>;
+}
+function useRouter() { return React.useContext(RouterContext); }
+
+// ============================================================
+// THEME
+// ============================================================
+const ThemeContext = React.createContext(null);
+function ThemeProvider({ children }) {
+  const [dark, setDark] = useState(() => {
+    const saved = localStorage.getItem('mathHubTheme');
+    if (saved) return saved === 'dark';
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+  useEffect(() => {
+    document.body.classList.toggle('dark', dark);
+    localStorage.setItem('mathHubTheme', dark ? 'dark' : 'light');
+  }, [dark]);
+  
+  // Listen for system theme changes if no explicit preference is saved
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleChange = (e) => {
+      if (!localStorage.getItem('mathHubTheme_explicit')) {
+        setDark(e.matches);
+      }
+    };
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+
+  const toggle = () => {
+    localStorage.setItem('mathHubTheme_explicit', 'true'); // Mark that user manually changed it
+    setDark(d => !d);
+  };
+
+  return <ThemeContext.Provider value={{ dark, toggle }}>{children}</ThemeContext.Provider>;
+}
+function useTheme() { return React.useContext(ThemeContext); }
+
+// ============================================================
+// ANIMATED COUNTER
+// ============================================================
+function AnimatedCounter({ target, duration = 1500 }) {
+  const [count, setCount] = useState(0);
+  const ref = useRef(null);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        let start = 0;
+        const step = target / (duration / 16);
+        const timer = setInterval(() => {
+          start += step;
+          if (start >= target) { setCount(target); clearInterval(timer); }
+          else setCount(Math.floor(start));
+        }, 16);
+        observer.disconnect();
+      }
+    });
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [target, duration]);
+  const fmt = n => n >= 1000 ? (n / 1000).toFixed(n % 1000 === 0 ? 0 : 1) + 'K' : n.toString();
+  return <span ref={ref}>{fmt(count)}</span>;
+}
+
+// ============================================================
+// NAVBAR
+// ============================================================
+function Navbar() {
+  const { navigate, path } = useRouter();
+  const { dark, toggle } = useTheme();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const fn = () => setScrolled(window.scrollY > 20);
+    window.addEventListener('scroll', fn);
+    return () => window.removeEventListener('scroll', fn);
+  }, []);
+  useEffect(() => { setMobileOpen(false); }, [path]);
+  const isActive = b => path === b || path.startsWith(b + '/');
+
+  const navLinks = [
+    { label: 'Home', href: '/', icon: 'home' },
+    { label: 'NCERT', href: '/ncert', icon: 'book', children: [
+      { label: '📝 MCQ Questions', href: '/ncert/mcq' },
+      { label: '📋 Case Study', href: '/ncert/casestudy' },
+      { label: '⚖️ Assertion & Reasoning', href: '/ncert/assertion' },
+    ]},
+    { label: 'Previous Year', href: '/pyq', icon: 'clock', children: [
+      { label: '📝 MCQ Questions', href: '/pyq/mcq' },
+      { label: '📋 Case Study', href: '/pyq/casestudy' },
+      { label: '⚖️ Assertion & Reasoning', href: '/pyq/assertion' },
+    ]},
+    { label: 'Curriculum', href: '/curriculum', icon: 'graduation', children: [
+      { label: '🎓 Board Preparation', href: '/curriculum/board' },
+      { label: '🚀 JEE Preparation', href: '/curriculum/jee' },
+    ]},
+    { label: 'About', href: '/about', icon: 'info' },
+  ];
+
+  return (
+    <>
+      <nav className="navbar" style={{ boxShadow: scrolled ? 'var(--shadow-md)' : 'none' }}>
+        <div className="navbar-inner">
+          <div className="navbar-logo" onClick={() => navigate('/')}>
+            <div className="logo-icon"><span style={{ color:'#fff', fontWeight:900, fontFamily:'Outfit' }}>∑</span></div>
+            <span>MathsHub XII</span>
+          </div>
+          <nav className="navbar-nav">
+            {navLinks.map(link => (
+              <div className="nav-item" key={link.href}>
+                <button
+                  className={`nav-link ${(link.href === '/' ? path === '/' : isActive(link.href)) ? 'active' : ''}`}
+                  onClick={() => navigate(link.href)}
+                >
+                  <Icon name={link.icon} size={15} />{link.label}
+                  {link.children && <Icon name="chevronDown" size={13} />}
+                </button>
+                {link.children && (
+                  <div className="nav-dropdown">
+                    {link.children.map(c => (
+                      <button key={c.href} className="dropdown-link" onClick={() => navigate(c.href)}>{c.label}</button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </nav>
+          <div className="navbar-right">
+            <button className="icon-btn" onClick={toggle} title="Toggle dark mode" id="dark-mode-toggle">
+              <Icon name={dark ? 'sun' : 'moon'} size={17} />
+            </button>
+            <button className="icon-btn hamburger" onClick={() => setMobileOpen(o => !o)} id="hamburger-btn">
+              <Icon name={mobileOpen ? 'x' : 'menu'} size={20} />
+            </button>
+          </div>
+        </div>
+      </nav>
+      <div className={`mobile-nav ${mobileOpen ? 'open' : ''}`}>
+        {navLinks.map(link => (
+          <div key={link.href}>
+            <button className={`mobile-nav-link ${isActive(link.href) ? 'active' : ''}`} onClick={() => navigate(link.href)}>
+              <Icon name={link.icon} size={18} />{link.label}
+            </button>
+            {link.children && link.children.map(c => (
+              <button key={c.href} className="mobile-nav-link" style={{ paddingLeft:'2.5rem', fontSize:'0.9rem' }} onClick={() => navigate(c.href)}>{c.label}</button>
+            ))}
+          </div>
+        ))}
+        <div className="divider" />
+        <button className="mobile-nav-link" onClick={() => { toggle(); setMobileOpen(false); }}>
+          <Icon name={dark ? 'sun' : 'moon'} size={18} />{dark ? 'Light Mode' : 'Dark Mode'}
+        </button>
+      </div>
+    </>
+  );
+}
+
+// ============================================================
+// BREADCRUMB
+// ============================================================
+function Breadcrumb({ items }) {
+  const { navigate } = useRouter();
+  return (
+    <div className="breadcrumb">
+      <span className="breadcrumb-item" onClick={() => navigate('/')}>🏠 Home</span>
+      {items.map((item, i) => (
+        <React.Fragment key={i}>
+          <span className="breadcrumb-sep"><Icon name="chevronRight" size={13} /></span>
+          <span className={`breadcrumb-item ${i === items.length - 1 ? 'active' : ''}`}
+            onClick={() => item.href && i < items.length - 1 ? navigate(item.href) : null}>
+            {item.label}
+          </span>
+        </React.Fragment>
+      ))}
+    </div>
+  );
+}
+
+// ============================================================
+// SIDEBAR
+// ============================================================
+function ChapterSidebar({ activeId, onSelect }) {
+  return (
+    <aside className="sidebar">
+      <div className="sidebar-title">📚 Chapters</div>
+      {CHAPTERS.map(ch => (
+        <button key={ch.id} className={`sidebar-link ${activeId === ch.id ? 'active' : ''}`} onClick={() => onSelect(ch.id)}>
+          <span style={{ fontSize:'1rem' }}>{ch.icon}</span>
+          <span style={{ fontSize:'0.82rem' }}>{ch.shortName}</span>
+        </button>
+      ))}
+    </aside>
+  );
+}
+
+// ============================================================
+// MCQ CARD
+// ============================================================
+function MCQCard({ q, index }) {
+  const [open, setOpen] = useState(false);
+  const opts = ['A','B','C','D'];
+  return (
+    <div className={`question-card ${open ? 'open' : ''}`} id={`mcq-${q.id}`}>
+      <div className="qcard-header" onClick={() => setOpen(o => !o)}>
+        <div className="qcard-num">{index + 1}</div>
+        <div className="qcard-question">{q.question}</div>
+        <div className="qcard-toggle"><Icon name="chevronDown" size={18} /></div>
+      </div>
+      <div className="qcard-body">
+        <div className="qcard-options">
+          {q.options.map((opt, i) => (
+            <div key={i} className={`option-item ${open && i === q.answer ? 'correct' : ''}`}>
+              <span className="option-label">{opts[i]}.</span>
+              <span>{opt}</span>
+              {open && i === q.answer && <span style={{ marginLeft:'auto' }}>✅</span>}
+            </div>
+          ))}
+        </div>
+        {q.explanation && <div className="qcard-explanation"><strong>💡 Explanation:</strong> {q.explanation}</div>}
+        <div className="qcard-tags">
+          {q.difficulty && <span className={`difficulty-badge difficulty-${q.difficulty.toLowerCase()}`}>{q.difficulty}</span>}
+          {q.year && <span className="year-badge">{q.year}</span>}
+          {q.tags && q.tags.map(t => <span key={t} className="tag">{t}</span>)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// ASSERTION CARD
+// ============================================================
+function AssertionCard({ q, index }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={`question-card ${open ? 'open' : ''}`} id={`ar-${q.id}`}>
+      <div className="qcard-header" onClick={() => setOpen(o => !o)}>
+        <div className="qcard-num">{index + 1}</div>
+        <div style={{ flex:1 }}>
+          <div style={{ fontWeight:700, fontSize:'0.78rem', color:'var(--blue-600)', marginBottom:'0.3rem', textTransform:'uppercase', letterSpacing:'0.06em' }}>Assertion (A)</div>
+          <div className="qcard-question" style={{ marginBottom:'0.6rem' }}>{q.assertion}</div>
+          <div style={{ fontWeight:700, fontSize:'0.78rem', color:'var(--purple-600)', marginBottom:'0.3rem', textTransform:'uppercase', letterSpacing:'0.06em' }}>Reason (R)</div>
+          <div className="qcard-question">{q.reason}</div>
+        </div>
+        <div className="qcard-toggle"><Icon name="chevronDown" size={18} /></div>
+      </div>
+      <div className="qcard-body">
+        <div className="qcard-options">
+          {q.options.map((opt, i) => (
+            <div key={i} className={`option-item ${open && i === q.answer ? 'correct' : ''}`}>
+              <span className="option-label" style={{ minWidth:24 }}>{String.fromCharCode(65+i)}.</span>
+              <span style={{ fontSize:'0.87rem' }}>{opt}</span>
+              {open && i === q.answer && <span style={{ marginLeft:'auto' }}>✅</span>}
+            </div>
+          ))}
+        </div>
+        {q.explanation && <div className="qcard-explanation"><strong>💡 Explanation:</strong> {q.explanation}</div>}
+        <div className="qcard-tags">
+          {q.difficulty && <span className={`difficulty-badge difficulty-${q.difficulty.toLowerCase()}`}>{q.difficulty}</span>}
+          {q.year && <span className="year-badge">{q.year}</span>}
+          {q.tags && q.tags.map(t => <span key={t} className="tag">{t}</span>)}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// CASE STUDY CARD
+// ============================================================
+function CaseStudyCard({ cs }) {
+  const [openQs, setOpenQs] = useState({});
+  const toggleQ = i => setOpenQs(p => ({ ...p, [i]: !p[i] }));
+  const opts = ['A','B','C','D'];
+  return (
+    <div className="case-study-card" id={`cs-${cs.id}`}>
+      <div className="case-study-header">
+        <h4>📋 {cs.title}</h4>
+        <p>{cs.chapter}{cs.year ? ` • ${cs.year}` : ''}{cs.difficulty ? ` • ${cs.difficulty}` : ''}</p>
+      </div>
+      <div className="case-study-body">
+        <div className="case-passage">{cs.passage}</div>
+        <div style={{ fontWeight:700, fontSize:'0.9rem', marginBottom:'0.75rem', color:'var(--text)' }}>Sub-questions:</div>
+        {cs.questions.map((subq, i) => (
+          <div key={i} className={`question-card ${openQs[i] ? 'open' : ''}`} style={{ marginBottom:'0.75rem' }}>
+            <div className="qcard-header" onClick={() => toggleQ(i)}>
+              <div className="qcard-num" style={{ background:'linear-gradient(135deg,var(--purple-500),var(--purple-700))' }}>{i+1}</div>
+              <div className="qcard-question">{subq.q}</div>
+              <div className="qcard-toggle"><Icon name="chevronDown" size={18} /></div>
+            </div>
+            <div className="qcard-body">
+              <div className="qcard-options">
+                {subq.options.map((opt, j) => (
+                  <div key={j} className={`option-item ${openQs[i] && j === subq.answer ? 'correct' : ''}`}>
+                    <span className="option-label">{opts[j]}.</span>
+                    <span>{opt}</span>
+                    {openQs[i] && j === subq.answer && <span style={{ marginLeft:'auto' }}>✅</span>}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// FILTER BAR
+// ============================================================
+function FilterBar({ search, setSearch, chapterFilter, setChapterFilter, chapters, children }) {
+  return (
+    <div className="filters-bar">
+      <div style={{ position:'relative', flex:1, minWidth:220 }}>
+        <span style={{ position:'absolute', left:12, top:'50%', transform:'translateY(-50%)', color:'var(--text-light)', pointerEvents:'none' }}>
+          <Icon name="search" size={15} />
+        </span>
+        <input id="question-search" className="search-input" style={{ paddingLeft:'2.2rem' }}
+          placeholder="Search questions..." value={search} onChange={e => setSearch(e.target.value)} />
+      </div>
+      <select id="chapter-filter" className="filter-select" value={chapterFilter} onChange={e => setChapterFilter(+e.target.value)}>
+        <option value={0}>All Chapters</option>
+        {chapters.map(ch => <option key={ch.id} value={ch.id}>{ch.name}</option>)}
+      </select>
+      {children}
+    </div>
+  );
+}
+
+// ============================================================
+// FOOTER
+// ============================================================
+function Footer() {
+  const { navigate } = useRouter();
+  return (
+    <footer>
+      <div className="footer-inner">
+        <div className="disclaimer">
+          ⚠️ <strong>Disclaimer:</strong> This is an independent educational resource for Class 12 students. Not affiliated with CBSE, NCERT, or any government body. Questions are compiled for practice only.
+        </div>
+        <div className="footer-top">
+          <div className="footer-brand">
+            <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:'1rem' }}>
+              <div style={{ width:36, height:36, background:'linear-gradient(135deg,#3b82f6,#9333ea)', borderRadius:10, display:'flex', alignItems:'center', justifyContent:'center', fontWeight:900, color:'#fff', fontSize:'1.1rem' }}>∑</div>
+              <span style={{ fontFamily:'Outfit', fontWeight:800, color:'#fff', fontSize:'1.1rem' }}>MathsHub XII</span>
+            </div>
+            <p>Your complete resource for CBSE Class 12 Mathematics — NCERT, Board Exams and JEE prep. Free & comprehensive.</p>
+          </div>
+          <div className="footer-col">
+            <h4>NCERT</h4>
+            <ul>
+              <li onClick={() => navigate('/ncert/mcq')}>MCQ Questions</li>
+              <li onClick={() => navigate('/ncert/casestudy')}>Case Studies</li>
+              <li onClick={() => navigate('/ncert/assertion')}>Assertion & Reasoning</li>
+            </ul>
+          </div>
+          <div className="footer-col">
+            <h4>Previous Year</h4>
+            <ul>
+              <li onClick={() => navigate('/pyq/mcq')}>MCQ Questions</li>
+              <li onClick={() => navigate('/pyq/casestudy')}>Case Studies</li>
+              <li onClick={() => navigate('/pyq/assertion')}>Assertion & Reasoning</li>
+            </ul>
+          </div>
+          <div className="footer-col">
+            <h4>Curriculum</h4>
+            <ul>
+              <li onClick={() => navigate('/curriculum/board')}>Board Preparation</li>
+              <li onClick={() => navigate('/curriculum/jee')}>JEE Preparation</li>
+              <li onClick={() => navigate('/about')}>About Us</li>
+              <li onClick={() => navigate('/contact')}>Contact</li>
+            </ul>
+          </div>
+        </div>
+        <div className="footer-bottom">
+          <span>© 2025 MathsHub XII. Made with ❤️ for Class 12 students.</span>
+          <span>CBSE Board & JEE Preparation Resource</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+// ============================================================
+// HOME PAGE
+// ============================================================
+function HomePage() {
+  const { navigate } = useRouter();
+  const [searchQ, setSearchQ] = useState('');
+  const [openFaq, setOpenFaq] = useState(null);
+  const [searchResults, setSearchResults] = useState([]);
+  const mathSymbols = ['∫','Σ','π','∂','√','θ','α','β','Δ','λ','∞','μ','∇','φ'];
+
+  const handleSearch = e => {
+    e.preventDefault();
+    if (!searchQ.trim()) return;
+    const q = searchQ.toLowerCase();
+    setSearchResults([
+      ...NCERT_QUESTIONS.mcq.filter(r => r.question.toLowerCase().includes(q)).map(r => ({ ...r, source:'NCERT MCQ' })),
+      ...PYQ_QUESTIONS.mcq.filter(r => r.question.toLowerCase().includes(q)).map(r => ({ ...r, source:`PYQ ${r.year}` })),
+    ].slice(0, 6));
+  };
+
+  const quickCards = [
+    { icon:'📝', color:'#eff6ff', accent:'#2563eb', title:'NCERT MCQs', desc:'Chapter-wise MCQs with answers & explanations for all 13 chapters.', count:STATS.ncertMcq, href:'/ncert/mcq', badge:'Popular' },
+    { icon:'📋', color:'#f3e8ff', accent:'#9333ea', title:'NCERT Case Studies', desc:'Real-world scenario questions with detailed solutions.', count:STATS.ncertCaseStudy, href:'/ncert/casestudy', badge:'New' },
+    { icon:'⚖️', color:'#f0fdf4', accent:'#16a34a', title:'Assertion & Reasoning', desc:'A&R practice for Board exam Section A (1 mark each).', count:STATS.ncertAssertion, href:'/ncert/assertion', badge:'Important' },
+    { icon:'🗓️', color:'#fff7ed', accent:'#ea580c', title:'PYQ MCQs', desc:'2019–2024 CBSE Board MCQs with year-wise categorization.', count:STATS.pyqMcq, href:'/pyq/mcq', badge:'Board' },
+    { icon:'📖', color:'#fdf4ff', accent:'#a21caf', title:'PYQ Case Studies', desc:'Actual case study questions from past Board papers.', count:STATS.pyqCaseStudy, href:'/pyq/casestudy', badge:'Board' },
+    { icon:'🎓', color:'#eff6ff', accent:'#1d4ed8', title:'Board Prep', desc:'Syllabus, weightage, formulas, strategy & sample papers.', count:null, href:'/curriculum/board', badge:'Guide' },
+    { icon:'🚀', color:'#fdf4ff', accent:'#7e22ce', title:'JEE Prep', desc:'Advanced concepts, JEE MCQs and topic-wise practice.', count:null, href:'/curriculum/jee', badge:'JEE' },
+    { icon:'📊', color:'#f0fdf4', accent:'#15803d', title:'PYQ A&R', desc:'Assertion & Reasoning from previous Board exams.', count:STATS.pyqAssertion, href:'/pyq/assertion', badge:'A&R' },
+  ];
+
+  return (
+    <>
+      {/* HERO */}
+      <section className="hero">
+        <div className="hero-bg">
+          <div className="hero-blob hero-blob-1" /><div className="hero-blob hero-blob-2" /><div className="hero-blob hero-blob-3" />
+          <div className="hero-symbols">
+            {mathSymbols.map((s, i) => (
+              <div key={i} className="math-symbol" style={{ left:`${(i*7.5)%100}%`, animationDuration:`${8+(i%5)*2}s`, animationDelay:`${(i*0.8)%6}s`, fontSize:`${1.2+(i%3)*0.6}rem` }}>{s}</div>
+            ))}
+          </div>
+        </div>
+        <div className="hero-inner">
+          <div className="hero-left">
+            <div className="hero-badge"><Icon name="star" size={12} /> CBSE Class 12 Mathematics Hub</div>
+            <h1 className="hero-title">Master Class XII<br /><span className="accent">Mathematics</span><br />with Confidence</h1>
+            <p className="hero-subtitle">
+              Complete preparation for CBSE Board Exams &amp; JEE. Access 1200+ questions, NCERT solutions, PYQs from 2019–2024, formulas &amp; exam strategies — all free.
+            </p>
+            <div className="hero-actions">
+              <button className="btn-primary" onClick={() => navigate('/ncert/mcq')}><Icon name="zap" size={16} /> Start Practicing</button>
+              <button className="btn-secondary" onClick={() => navigate('/curriculum/board')}><Icon name="graduation" size={16} /> View Curriculum</button>
+            </div>
+            <form onSubmit={handleSearch} style={{ marginTop:'1.5rem' }}>
+              <div className="hero-search">
+                <input id="hero-search-input" placeholder="Search questions, topics, formulas..." value={searchQ}
+                  onChange={e => { setSearchQ(e.target.value); if (!e.target.value) setSearchResults([]); }} />
+                <button className="search-btn" type="submit"><Icon name="search" size={16} /></button>
+              </div>
+            </form>
+            {searchResults.length > 0 && (
+              <div style={{ marginTop:'1rem', background:'rgba(255,255,255,0.1)', borderRadius:12, padding:'1rem', backdropFilter:'blur(12px)' }}>
+                <div style={{ fontWeight:700, color:'#fff', marginBottom:'0.5rem', fontSize:'0.85rem' }}>🔍 Search Results:</div>
+                {searchResults.map(r => (
+                  <div key={r.id} style={{ color:'rgba(255,255,255,0.85)', fontSize:'0.83rem', padding:'0.35rem 0', borderBottom:'1px solid rgba(255,255,255,0.1)' }}>
+                    <span style={{ color:'rgba(255,255,255,0.5)', marginRight:'0.5rem' }}>[{r.source}]</span>{r.question.slice(0,85)}...
+                  </div>
+                ))}
+                <button style={{ marginTop:'0.5rem', color:'#60a5fa', background:'none', border:'none', cursor:'pointer', fontSize:'0.82rem' }} onClick={() => setSearchResults([])}>✕ Clear</button>
+              </div>
+            )}
+          </div>
+          <div className="hero-visual">
+            <div className="hero-stats-grid">
+              {[
+                { icon:'📚', num:STATS.totalQuestions, label:'Total Questions' },
+                { icon:'📖', num:STATS.chapters, label:'Chapters Covered' },
+                { icon:'🗓️', num:STATS.yearsOfPYQ, label:'Years of PYQs' },
+                { icon:'👥', num:STATS.students, label:'Students Helped' },
+              ].map((s, i) => (
+                <div className="hero-stat-card" key={i}>
+                  <div className="stat-icon">{s.icon}</div>
+                  <div className="stat-num"><AnimatedCounter target={s.num} /></div>
+                  <div className="stat-label">{s.label}</div>
+                </div>
+              ))}
+            </div>
+            <div className="hero-glass-panel">
+              <div style={{ fontWeight:700, color:'#fff', fontSize:'0.9rem', marginBottom:'0.75rem' }}>📊 Chapter Weightage (Board)</div>
+              {CHAPTERS.slice(0,5).map(ch => (
+                <div key={ch.id} style={{ marginBottom:'0.6rem' }}>
+                  <div style={{ display:'flex', justifyContent:'space-between', fontSize:'0.78rem', color:'rgba(255,255,255,0.75)', marginBottom:'0.25rem' }}>
+                    <span>{ch.shortName}</span><span>{ch.board_marks} marks</span>
+                  </div>
+                  <div className="progress-bar"><div className="progress-fill" style={{ width:`${(ch.board_marks/14)*100}%` }} /></div>
+                </div>
+              ))}
+              <button onClick={() => navigate('/curriculum/board')} style={{ marginTop:'0.5rem', background:'none', border:'none', color:'#60a5fa', fontSize:'0.8rem', cursor:'pointer', fontWeight:600 }}>View full syllabus →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* STATS STRIP */}
+      <section className="stats-section">
+        <div className="stats-grid">
+          {[
+            { icon:'📝', num:STATS.ncertMcq+STATS.pyqMcq, label:'MCQ Questions' },
+            { icon:'📋', num:STATS.ncertCaseStudy+STATS.pyqCaseStudy, label:'Case Studies' },
+            { icon:'⚖️', num:STATS.ncertAssertion+STATS.pyqAssertion, label:'A&R Questions' },
+            { icon:'🧮', num:STATS.formulas, label:'Formulas Covered' },
+            { icon:'📄', num:STATS.samplePapers, label:'Sample Papers' },
+          ].map((s, i) => (
+            <div className="stat-item" key={i}>
+              <div className="stat-icon">{s.icon}</div>
+              <div className="stat-num"><AnimatedCounter target={s.num} /></div>
+              <div className="stat-label">{s.label}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* QUICK ACCESS */}
+      <section className="section" style={{ background:'var(--bg)' }}>
+        <div className="section-inner">
+          <div className="section-header">
+            <div className="section-eyebrow"><Icon name="layers" size={13} /> Quick Access</div>
+            <h2 className="section-title">Everything You Need to <span className="gradient-text">Score 95+</span></h2>
+            <p className="section-subtitle">Comprehensive material organized by topic and question type for easy navigation.</p>
+          </div>
+          <div className="cards-grid">
+            {quickCards.map((card, i) => (
+              <div key={i} className="quick-card" onClick={() => navigate(card.href)}>
+                <div className="qc-icon" style={{ background:card.color }}><span style={{ fontSize:'1.5rem' }}>{card.icon}</span></div>
+                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:'0.5rem' }}>
+                  <div className="qc-title">{card.title}</div>
+                  <span className="qc-badge" style={{ background:card.color, color:card.accent }}>{card.badge}</span>
+                </div>
+                <div className="qc-desc">{card.desc}</div>
+                {card.count && (
+                  <div className="qc-meta">
+                    <Icon name="fileText" size={13} />
+                    <span>{card.count}+ questions</span>
+                    <span style={{ marginLeft:'auto', color:card.accent, fontWeight:600 }}>Explore →</span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ALL CHAPTERS */}
+      <section className="section" style={{ background:'var(--bg-secondary)' }}>
+        <div className="section-inner">
+          <div className="section-header">
+            <div className="section-eyebrow"><Icon name="book" size={13} /> All Chapters</div>
+            <h2 className="section-title">13 Chapters, <span className="gradient-text">Complete Coverage</span></h2>
+            <p className="section-subtitle">Every chapter of the Class 12 CBSE syllabus with questions and resources.</p>
+          </div>
+          <div className="cards-grid-3">
+            {CHAPTERS.map(ch => (
+              <div key={ch.id} className="chapter-card" onClick={() => navigate('/ncert/mcq')}>
+                <div className="chapter-num">{ch.id}</div>
+                <div className="chapter-info">
+                  <div className="chapter-name">{ch.icon} {ch.name}</div>
+                  <div className="chapter-meta">
+                    <span>Board: {ch.board_marks}m</span>
+                    {ch.jee_marks > 0 && <span>JEE: {ch.jee_marks}m</span>}
+                  </div>
+                </div>
+                <div className="chapter-arrow"><Icon name="chevronRight" size={16} /></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="faq-section">
+        <div className="section-inner">
+          <div className="section-header">
+            <div className="section-eyebrow"><Icon name="info" size={13} /> FAQ</div>
+            <h2 className="section-title">Frequently Asked <span className="gradient-text">Questions</span></h2>
+          </div>
+          <div style={{ maxWidth:780, margin:'0 auto' }}>
+            {FAQ_DATA.map((faq, i) => (
+              <div key={i} className={`faq-item ${openFaq === i ? 'open' : ''}`}>
+                <div className="faq-header" onClick={() => setOpenFaq(openFaq === i ? null : i)}>
+                  <span className="faq-question">{faq.q}</span>
+                  <span className="faq-icon"><Icon name="plus" size={18} /></span>
+                </div>
+                <div className="faq-answer">{faq.a}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+// ============================================================
+// NCERT INDEX
+// ============================================================
+function NCERTIndex() {
+  const { navigate } = useRouter();
+  const cards = [
+    { color:'ic-blue', icon:'📝', title:'MCQ Questions', desc:'Multiple Choice Questions with answers & explanations.', count:STATS.ncertMcq, href:'/ncert/mcq' },
+    { color:'ic-purple', icon:'📋', title:'Case Study Questions', desc:'Passage-based application questions.', count:STATS.ncertCaseStudy, href:'/ncert/casestudy' },
+    { color:'ic-green', icon:'⚖️', title:'Assertion & Reasoning', desc:'A&R questions per latest CBSE pattern.', count:STATS.ncertAssertion, href:'/ncert/assertion' },
+  ];
+  return (
+    <div className="page-content">
+      <Breadcrumb items={[{ label:'NCERT' }]} />
+      <div className="page-header">
+        <h1 className="page-title">📚 NCERT Question Bank</h1>
+        <p className="page-subtitle">Chapter-wise NCERT questions with detailed solutions for CBSE Board Exam prep.</p>
+      </div>
+      <div className="cards-grid-3" style={{ maxWidth:900 }}>
+        {cards.map(c => (
+          <div key={c.color} className={`index-card ${c.color}`} onClick={() => navigate(c.href)}>
+            <div className="ic-icon"><span style={{ fontSize:'2rem' }}>{c.icon}</span></div>
+            <div className="ic-title">{c.title}</div>
+            <div className="ic-desc">{c.desc}</div>
+            <div className="ic-count">{c.count}+</div>
+            <div className="ic-count-label">Questions Available</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// NCERT MCQ
+// ============================================================
+function NCERTMcqPage() {
+  const [search, setSearch] = useState('');
+  const [chapterFilter, setChapterFilter] = useState(0);
+  const [difficulty, setDifficulty] = useState('All');
+  const filtered = useMemo(() => NCERT_QUESTIONS.mcq.filter(q => {
+    return (chapterFilter === 0 || q.chapterId === chapterFilter)
+      && (!search || q.question.toLowerCase().includes(search.toLowerCase()))
+      && (difficulty === 'All' || q.difficulty === difficulty);
+  }), [search, chapterFilter, difficulty]);
+  return (
+    <div style={{ display:'flex', flex:1 }}>
+      <ChapterSidebar activeId={chapterFilter} onSelect={id => setChapterFilter(id === chapterFilter ? 0 : id)} />
+      <div className="page-content">
+        <Breadcrumb items={[{ label:'NCERT', href:'/ncert' }, { label:'MCQ Questions' }]} />
+        <div className="page-header">
+          <h1 className="page-title">📝 NCERT MCQ Questions</h1>
+          <p className="page-subtitle">{STATS.ncertMcq}+ MCQs with answers & explanations across all 13 chapters.</p>
+        </div>
+        <FilterBar search={search} setSearch={setSearch} chapterFilter={chapterFilter} setChapterFilter={setChapterFilter} chapters={CHAPTERS}>
+          {['All','Easy','Medium','Hard'].map(d => (
+            <button key={d} className={`filter-chip ${difficulty===d?'active':''}`} onClick={() => setDifficulty(d)}>{d}</button>
+          ))}
+        </FilterBar>
+        <div style={{ marginBottom:'1rem', fontSize:'0.85rem', color:'var(--text-muted)' }}>Showing <strong>{filtered.length}</strong> questions</div>
+        {filtered.length === 0
+          ? <div className="empty-state"><div className="empty-icon">🔍</div><h3>No questions found</h3><p>Try adjusting filters.</p></div>
+          : filtered.map((q, i) => <MCQCard key={q.id} q={q} index={i} />)}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// NCERT CASE STUDY
+// ============================================================
+function NCERTCaseStudyPage() {
+  const [chapterFilter, setChapterFilter] = useState(0);
+  const filtered = useMemo(() => NCERT_QUESTIONS.caseStudy.filter(cs => chapterFilter === 0 || cs.chapterId === chapterFilter), [chapterFilter]);
+  return (
+    <div style={{ display:'flex', flex:1 }}>
+      <ChapterSidebar activeId={chapterFilter} onSelect={id => setChapterFilter(id === chapterFilter ? 0 : id)} />
+      <div className="page-content">
+        <Breadcrumb items={[{ label:'NCERT', href:'/ncert' }, { label:'Case Study Questions' }]} />
+        <div className="page-header">
+          <h1 className="page-title">📋 NCERT Case Study Questions</h1>
+          <p className="page-subtitle">Real-world application questions testing conceptual understanding.</p>
+        </div>
+        <div className="filters-bar">
+          <select id="cs-chapter-filter" className="filter-select" value={chapterFilter} onChange={e => setChapterFilter(+e.target.value)}>
+            <option value={0}>All Chapters</option>
+            {CHAPTERS.map(ch => <option key={ch.id} value={ch.id}>{ch.name}</option>)}
+          </select>
+        </div>
+        {filtered.length === 0
+          ? <div className="empty-state"><div className="empty-icon">📋</div><h3>No case studies found</h3></div>
+          : filtered.map(cs => <CaseStudyCard key={cs.id} cs={cs} />)}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// NCERT ASSERTION
+// ============================================================
+function NCERTAssertionPage() {
+  const [search, setSearch] = useState('');
+  const [chapterFilter, setChapterFilter] = useState(0);
+  const filtered = useMemo(() => NCERT_QUESTIONS.assertion.filter(q =>
+    (chapterFilter === 0 || q.chapterId === chapterFilter)
+    && (!search || q.assertion.toLowerCase().includes(search.toLowerCase()) || q.reason.toLowerCase().includes(search.toLowerCase()))
+  ), [search, chapterFilter]);
+  return (
+    <div style={{ display:'flex', flex:1 }}>
+      <ChapterSidebar activeId={chapterFilter} onSelect={id => setChapterFilter(id === chapterFilter ? 0 : id)} />
+      <div className="page-content">
+        <Breadcrumb items={[{ label:'NCERT', href:'/ncert' }, { label:'Assertion & Reasoning' }]} />
+        <div className="page-header">
+          <h1 className="page-title">⚖️ Assertion &amp; Reasoning</h1>
+          <p className="page-subtitle">NCERT-based A&R questions per CBSE Board exam pattern.</p>
+        </div>
+        <FilterBar search={search} setSearch={setSearch} chapterFilter={chapterFilter} setChapterFilter={setChapterFilter} chapters={CHAPTERS} />
+        <div style={{ marginBottom:'1rem', fontSize:'0.85rem', color:'var(--text-muted)' }}>Showing <strong>{filtered.length}</strong> questions</div>
+        {filtered.map((q, i) => <AssertionCard key={q.id} q={q} index={i} />)}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// PYQ INDEX
+// ============================================================
+function PYQIndex() {
+  const { navigate } = useRouter();
+  const years = [...new Set(PYQ_QUESTIONS.mcq.map(q => q.year))].sort((a,b) => b-a);
+  const cards = [
+    { color:'ic-blue', icon:'📝', title:'MCQ Questions', desc:'Year-wise MCQs from CBSE Board papers with full solutions.', count:STATS.pyqMcq, href:'/pyq/mcq' },
+    { color:'ic-purple', icon:'📋', title:'Case Study', desc:'Actual case studies from 2019–2024 Board exams.', count:STATS.pyqCaseStudy, href:'/pyq/casestudy' },
+    { color:'ic-green', icon:'⚖️', title:'Assertion & Reasoning', desc:'PYQ A&R questions from recent Board examinations.', count:STATS.pyqAssertion, href:'/pyq/assertion' },
+  ];
+  return (
+    <div className="page-content">
+      <Breadcrumb items={[{ label:'Previous Year Questions' }]} />
+      <div className="page-header">
+        <h1 className="page-title">🗓️ Previous Year Questions</h1>
+        <p className="page-subtitle">CBSE Board Exam questions from 2019–2024, organized by type and chapter.</p>
+      </div>
+      <div className="cards-grid-3" style={{ maxWidth:900, marginBottom:'2.5rem' }}>
+        {cards.map(c => (
+          <div key={c.color} className={`index-card ${c.color}`} onClick={() => navigate(c.href)}>
+            <div className="ic-icon"><span style={{ fontSize:'2rem' }}>{c.icon}</span></div>
+            <div className="ic-title">{c.title}</div><div className="ic-desc">{c.desc}</div>
+            <div className="ic-count">{c.count}+</div><div className="ic-count-label">Questions Available</div>
+          </div>
+        ))}
+      </div>
+      <div className="section-eyebrow" style={{ marginBottom:'1rem', display:'inline-flex' }}><Icon name="calendar" size={13} /> Available Years</div>
+      <div style={{ display:'flex', gap:'0.75rem', flexWrap:'wrap' }}>
+        {years.map(y => (
+          <button key={y} className="year-badge" style={{ cursor:'pointer', fontSize:'0.9rem', padding:'0.4rem 1.2rem' }} onClick={() => navigate('/pyq/mcq')}>{y}</button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// PYQ MCQ
+// ============================================================
+function PYQMcqPage() {
+  const [search, setSearch] = useState('');
+  const [chapterFilter, setChapterFilter] = useState(0);
+  const [yearFilter, setYearFilter] = useState(0);
+  const years = [...new Set(PYQ_QUESTIONS.mcq.map(q => q.year))].sort((a,b) => b-a);
+  const filtered = useMemo(() => PYQ_QUESTIONS.mcq.filter(q =>
+    (chapterFilter === 0 || q.chapterId === chapterFilter)
+    && (!search || q.question.toLowerCase().includes(search.toLowerCase()))
+    && (yearFilter === 0 || q.year === yearFilter)
+  ), [search, chapterFilter, yearFilter]);
+  return (
+    <div style={{ display:'flex', flex:1 }}>
+      <ChapterSidebar activeId={chapterFilter} onSelect={id => setChapterFilter(id === chapterFilter ? 0 : id)} />
+      <div className="page-content">
+        <Breadcrumb items={[{ label:'PYQ', href:'/pyq' }, { label:'MCQ Questions' }]} />
+        <div className="page-header">
+          <h1 className="page-title">📝 PYQ MCQ Questions</h1>
+          <p className="page-subtitle">Previous year MCQs from CBSE Board exams (2019–2024).</p>
+        </div>
+        <FilterBar search={search} setSearch={setSearch} chapterFilter={chapterFilter} setChapterFilter={setChapterFilter} chapters={CHAPTERS}>
+          <select id="year-filter" className="filter-select" value={yearFilter} onChange={e => setYearFilter(+e.target.value)}>
+            <option value={0}>All Years</option>
+            {years.map(y => <option key={y} value={y}>{y}</option>)}
+          </select>
+        </FilterBar>
+        <div style={{ marginBottom:'1rem', fontSize:'0.85rem', color:'var(--text-muted)' }}>Showing <strong>{filtered.length}</strong> questions</div>
+        {filtered.length === 0
+          ? <div className="empty-state"><div className="empty-icon">🔍</div><h3>No questions found</h3></div>
+          : filtered.map((q, i) => <MCQCard key={q.id} q={q} index={i} />)}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// PYQ CASE STUDY
+// ============================================================
+function PYQCaseStudyPage() {
+  const [yearFilter, setYearFilter] = useState(0);
+  const years = [...new Set(PYQ_QUESTIONS.caseStudy.map(q => q.year))].sort((a,b) => b-a);
+  const filtered = useMemo(() => PYQ_QUESTIONS.caseStudy.filter(cs => yearFilter === 0 || cs.year === yearFilter), [yearFilter]);
+  return (
+    <div style={{ display:'flex', flex:1 }}>
+      <ChapterSidebar activeId={0} onSelect={() => {}} />
+      <div className="page-content">
+        <Breadcrumb items={[{ label:'PYQ', href:'/pyq' }, { label:'Case Studies' }]} />
+        <div className="page-header">
+          <h1 className="page-title">📋 PYQ Case Study Questions</h1>
+          <p className="page-subtitle">Actual case study questions from CBSE Board examinations.</p>
+        </div>
+        <div className="filters-bar">
+          <select id="pyq-cs-year" className="filter-select" value={yearFilter} onChange={e => setYearFilter(+e.target.value)}>
+            <option value={0}>All Years</option>
+            {years.map(y => <option key={y} value={y}>{y}</option>)}
+          </select>
+        </div>
+        {filtered.map(cs => <CaseStudyCard key={cs.id} cs={cs} />)}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// PYQ ASSERTION
+// ============================================================
+function PYQAssertionPage() {
+  const [yearFilter, setYearFilter] = useState(0);
+  const years = [...new Set(PYQ_QUESTIONS.assertion.map(q => q.year))].sort((a,b) => b-a);
+  const filtered = useMemo(() => PYQ_QUESTIONS.assertion.filter(q => yearFilter === 0 || q.year === yearFilter), [yearFilter]);
+  return (
+    <div style={{ display:'flex', flex:1 }}>
+      <ChapterSidebar activeId={0} onSelect={() => {}} />
+      <div className="page-content">
+        <Breadcrumb items={[{ label:'PYQ', href:'/pyq' }, { label:'Assertion & Reasoning' }]} />
+        <div className="page-header">
+          <h1 className="page-title">⚖️ PYQ Assertion &amp; Reasoning</h1>
+          <p className="page-subtitle">A&R questions from previous CBSE Board examinations.</p>
+        </div>
+        <div className="filters-bar">
+          <select id="pyq-ar-year" className="filter-select" value={yearFilter} onChange={e => setYearFilter(+e.target.value)}>
+            <option value={0}>All Years</option>
+            {years.map(y => <option key={y} value={y}>{y}</option>)}
+          </select>
+        </div>
+        {filtered.map((q, i) => <AssertionCard key={q.id} q={q} index={i} />)}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// CURRICULUM INDEX
+// ============================================================
+function CurriculumIndex() {
+  const { navigate } = useRouter();
+  return (
+    <div className="page-content">
+      <Breadcrumb items={[{ label:'Curriculum' }]} />
+      <div className="page-header">
+        <h1 className="page-title">📚 Curriculum &amp; Preparation</h1>
+        <p className="page-subtitle">Complete preparation resources for CBSE Board Exams and JEE.</p>
+      </div>
+      <div className="cards-grid-3" style={{ maxWidth:700 }}>
+        <div className="index-card ic-blue" onClick={() => navigate('/curriculum/board')} style={{ cursor:'pointer' }}>
+          <div className="ic-icon"><span style={{ fontSize:'2rem' }}>🎓</span></div>
+          <div className="ic-title">Board Exam Preparation</div>
+          <div className="ic-desc">Syllabus, weightage, formulas, exam strategy and revision notes for CBSE Board.</div>
+          <div className="ic-count">6</div><div className="ic-count-label">Preparation Sections</div>
+        </div>
+        <div className="index-card ic-purple" onClick={() => navigate('/curriculum/jee')} style={{ cursor:'pointer' }}>
+          <div className="ic-icon"><span style={{ fontSize:'2rem' }}>🚀</span></div>
+          <div className="ic-title">JEE Preparation</div>
+          <div className="ic-desc">Advanced MCQs, JEE-level concepts, previous JEE questions and topic-wise practice.</div>
+          <div className="ic-count">5</div><div className="ic-count-label">Preparation Sections</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// BOARD PREP
+// ============================================================
+function BoardPrepPage() {
+  const [activeTab, setActiveTab] = useState('syllabus');
+  const tabs = [
+    { id:'syllabus', label:'📋 Syllabus' },
+    { id:'weightage', label:'📊 Weightage' },
+    { id:'formulas', label:'🧮 Formulas' },
+    { id:'strategy', label:'🎯 Strategy' },
+    { id:'pattern', label:'📄 Paper Pattern' },
+    { id:'important', label:'⭐ Key Topics' },
+  ];
+  return (
+    <div className="page-content">
+      <Breadcrumb items={[{ label:'Curriculum', href:'/curriculum' }, { label:'Board Preparation' }]} />
+      <div className="page-header">
+        <h1 className="page-title">🎓 CBSE Board Exam Preparation</h1>
+        <p className="page-subtitle">Everything you need to score 95+ in Class 12 Mathematics.</p>
+      </div>
+      <div className="curriculum-tabs" style={{ flexWrap:'wrap' }}>
+        {tabs.map(tab => (
+          <button key={tab.id} className={`curr-tab ${activeTab===tab.id?'active':''}`} onClick={() => setActiveTab(tab.id)}>{tab.label}</button>
+        ))}
+      </div>
+
+      {activeTab === 'syllabus' && (
+        <div>
+          <h3 style={{ fontWeight:700, marginBottom:'1rem', color:'var(--text)' }}>Class 12 Mathematics Syllabus 2024–25</h3>
+          <table className="syllabus-table">
+            <thead><tr><th>Unit</th><th>Name</th><th>Chapters</th><th>Marks</th></tr></thead>
+            <tbody>
+              {CURRICULUM.board.syllabus.map((u, i) => (
+                <tr key={i}><td><strong>Unit {u.unit}</strong></td><td><strong>{u.name}</strong></td><td>{u.chapters.join(', ')}</td><td><span className="year-badge">{u.marks}</span></td></tr>
+              ))}
+              <tr><td colSpan={3}><strong>Total (Theory)</strong></td><td><span className="year-badge">80</span></td></tr>
+            </tbody>
+          </table>
+          <div style={{ background:'var(--bg-secondary)', padding:'1rem 1.25rem', borderRadius:'var(--radius-lg)', fontSize:'0.88rem', color:'var(--text-muted)' }}>
+            <strong>Note:</strong> Internal Assessment (20 marks) = periodic tests + activities + portfolio. Total = 100 marks.
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'weightage' && (
+        <div>
+          <h3 style={{ fontWeight:700, marginBottom:'1rem', color:'var(--text)' }}>Chapter-wise Marks Distribution</h3>
+          {CHAPTERS.map(ch => (
+            <div key={ch.id} style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius-lg)', padding:'1rem 1.25rem', marginBottom:'0.75rem' }}>
+              <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'0.5rem' }}>
+                <div style={{ fontWeight:600, fontSize:'0.95rem' }}>{ch.icon} {ch.name}</div>
+                <div style={{ display:'flex', gap:'0.5rem' }}>
+                  <span style={{ background:'rgba(59,130,246,0.1)', color:'var(--blue-600)', padding:'0.2rem 0.6rem', borderRadius:20, fontSize:'0.8rem', fontWeight:700 }}>Board: {ch.board_marks}m</span>
+                  {ch.jee_marks > 0 && <span style={{ background:'rgba(168,85,247,0.1)', color:'var(--purple-600)', padding:'0.2rem 0.6rem', borderRadius:20, fontSize:'0.8rem', fontWeight:700 }}>JEE: {ch.jee_marks}m</span>}
+                </div>
+              </div>
+              <div className="progress-bar"><div className="progress-fill" style={{ width:`${(ch.board_marks/14)*100}%` }} /></div>
+              <div style={{ fontSize:'0.78rem', color:'var(--text-light)', marginTop:'0.35rem' }}>Topics: {ch.topics.slice(0,3).join(' • ')}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {activeTab === 'formulas' && (
+        <div>
+          <h3 style={{ fontWeight:700, marginBottom:'1.25rem', color:'var(--text)' }}>Important Formulas — Chapter Wise</h3>
+          {CURRICULUM.board.formulas.map((sec, i) => (
+            <div key={i} className="formula-card">
+              <h4>🧮 {sec.chapter}</h4>
+              {sec.list.map((f, j) => <div key={j} className="formula-item">{f}</div>)}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {activeTab === 'strategy' && (
+        <div>
+          <h3 style={{ fontWeight:700, marginBottom:'1.25rem', color:'var(--text)' }}>Exam Day Strategy</h3>
+          {CURRICULUM.board.examStrategy.map((tip, i) => (
+            <div key={i} style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius-lg)', padding:'1.25rem', marginBottom:'0.75rem', display:'flex', gap:'1rem' }}>
+              <div style={{ width:36, height:36, background:'linear-gradient(135deg,var(--blue-500),var(--purple-600))', borderRadius:10, display:'flex', alignItems:'center', justifyContent:'center', color:'#fff', fontWeight:800, fontSize:'0.9rem', flexShrink:0 }}>{i+1}</div>
+              <div>
+                <div style={{ fontWeight:700, marginBottom:'0.35rem', color:'var(--text)' }}>{tip.tip}</div>
+                <div style={{ fontSize:'0.88rem', color:'var(--text-muted)', lineHeight:1.7 }}>{tip.desc}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {activeTab === 'pattern' && (
+        <div>
+          <h3 style={{ fontWeight:700, marginBottom:'1.25rem', color:'var(--text)' }}>Question Paper Pattern 2024–25</h3>
+          <table className="syllabus-table">
+            <thead><tr><th>Section</th><th>Type</th><th>Questions</th><th>Marks Each</th><th>Total</th></tr></thead>
+            <tbody>
+              {CURRICULUM.board.questionPattern.map((row, i) => (
+                <tr key={i}>
+                  <td><strong>{row.type}</strong></td>
+                  <td>{row.desc}</td>
+                  <td>{row.count}</td>
+                  <td>{['1','2','3','5','4'][i]}</td>
+                  <td><strong>{row.marks}</strong></td>
+                </tr>
+              ))}
+              <tr><td colSpan={4}><strong>Grand Total</strong></td><td><strong>80</strong></td></tr>
+            </tbody>
+          </table>
+          <div style={{ background:'var(--bg-secondary)', padding:'1rem 1.25rem', borderRadius:'var(--radius-lg)', fontSize:'0.88rem', color:'var(--text-muted)' }}>
+            <strong>⚡ Internal Choices</strong> available in Sections B, C, D, and E. No negative marking in CBSE Board.
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'important' && (
+        <div>
+          <h3 style={{ fontWeight:700, marginBottom:'1.25rem', color:'var(--text)' }}>High Priority Topics for Board Exam</h3>
+          {CURRICULUM.board.importantTopics.map((item, i) => (
+            <div key={i} style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius-lg)', padding:'1.25rem', marginBottom:'0.75rem' }}>
+              <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'0.75rem', alignItems:'center' }}>
+                <div style={{ fontWeight:700, color:'var(--text)' }}>📌 {item.chapter}</div>
+                <span style={{ background:item.weightage==='High'?'rgba(239,68,68,0.1)':'rgba(249,115,22,0.1)', color:item.weightage==='High'?'var(--red-500)':'var(--orange-500)', padding:'0.2rem 0.65rem', borderRadius:20, fontSize:'0.75rem', fontWeight:700 }}>{item.weightage} Priority</span>
+              </div>
+              <div style={{ display:'flex', gap:'0.5rem', flexWrap:'wrap' }}>
+                {item.topics.map(t => <span key={t} className="tag">{t}</span>)}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+// JEE PREP
+// ============================================================
+function JEEPrepPage() {
+  const [activeTab, setActiveTab] = useState('topics');
+  const tabs = [
+    { id:'topics', label:'📚 JEE Topics' },
+    { id:'formulas', label:'🧮 Advanced Formulas' },
+    { id:'strategy', label:'🚀 JEE Strategy' },
+  ];
+  return (
+    <div className="page-content">
+      <Breadcrumb items={[{ label:'Curriculum', href:'/curriculum' }, { label:'JEE Preparation' }]} />
+      <div className="page-header">
+        <h1 className="page-title">🚀 JEE Mathematics Preparation</h1>
+        <p className="page-subtitle">Advanced topics and practice resources for JEE Main and Advanced.</p>
+      </div>
+      <div style={{ background:'linear-gradient(135deg,rgba(30,58,138,0.08),rgba(88,28,135,0.08))', border:'1px solid rgba(99,102,241,0.2)', borderRadius:'var(--radius-lg)', padding:'1rem 1.5rem', marginBottom:'1.5rem', fontSize:'0.9rem', color:'var(--text-muted)' }}>
+        🎯 <strong>JEE Main Maths:</strong> 30 questions (25 MCQ + 5 Integer type) • 120 marks • ~1 hour. Speed + Accuracy = Success.
+      </div>
+      <div className="curriculum-tabs">
+        {tabs.map(tab => <button key={tab.id} className={`curr-tab ${activeTab===tab.id?'active':''}`} onClick={() => setActiveTab(tab.id)}>{tab.label}</button>)}
+      </div>
+      {activeTab === 'topics' && (
+        <div>
+          <h3 style={{ fontWeight:700, marginBottom:'1.25rem', color:'var(--text)' }}>JEE-Specific Advanced Topics</h3>
+          {CURRICULUM.jee.topics.map((item, i) => (
+            <div key={i} style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius-lg)', padding:'1.25rem', marginBottom:'0.75rem' }}>
+              <div style={{ display:'flex', justifyContent:'space-between', marginBottom:'0.75rem', alignItems:'center' }}>
+                <div style={{ fontWeight:700, color:'var(--text)', fontSize:'1rem' }}>🔷 {item.chapter}</div>
+                <span style={{ background:item.level==='Very High'?'rgba(239,68,68,0.1)':'rgba(99,102,241,0.1)', color:item.level==='Very High'?'var(--red-500)':'var(--indigo-500)', padding:'0.2rem 0.65rem', borderRadius:20, fontSize:'0.75rem', fontWeight:700 }}>{item.level}</span>
+              </div>
+              <div style={{ display:'flex', gap:'0.5rem', flexWrap:'wrap' }}>
+                {item.key.map(k => <span key={k} className="tag" style={{ background:'rgba(99,102,241,0.08)', color:'var(--indigo-500)' }}>{k}</span>)}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {activeTab === 'formulas' && (
+        <div>
+          <h3 style={{ fontWeight:700, marginBottom:'1.25rem', color:'var(--text)' }}>Advanced Formulas for JEE</h3>
+          {CURRICULUM.jee.formulas.map((sec, i) => (
+            <div key={i} className="formula-card">
+              <h4>⚡ {sec.chapter}</h4>
+              {sec.list.map((f, j) => <div key={j} className="formula-item">{f}</div>)}
+            </div>
+          ))}
+        </div>
+      )}
+      {activeTab === 'strategy' && (
+        <div>
+          <h3 style={{ fontWeight:700, marginBottom:'1.25rem', color:'var(--text)' }}>JEE Mathematics Strategy</h3>
+          {CURRICULUM.jee.strategyTips.map((tip, i) => (
+            <div key={i} style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius-lg)', padding:'1rem 1.25rem', marginBottom:'0.75rem', display:'flex', gap:'1rem', alignItems:'center' }}>
+              <div style={{ width:32, height:32, background:'linear-gradient(135deg,var(--purple-600),var(--indigo-500))', borderRadius:10, display:'flex', alignItems:'center', justifyContent:'center', color:'#fff', fontWeight:800, fontSize:'0.85rem', flexShrink:0 }}>{i+1}</div>
+              <span style={{ fontSize:'0.93rem', color:'var(--text)' }}>{tip}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============================================================
+// ABOUT PAGE
+// ============================================================
+function AboutPage() {
+  const team = [
+    { name:'Payal Yaduvanshi', role:'Mathematics Content Lead', emoji:'👩‍🏫' },
+    { name:'Manisha Rani', role:'JEE Expert & Educator', emoji:'👩‍💻' },
+    { name:'Ranjana Tiwari', role:'CBSE Board Specialist', emoji:'👩‍🎓' },
+  ];
+  return (
+    <div className="page-content">
+      <Breadcrumb items={[{ label:'About Us' }]} />
+      <div className="page-header">
+        <h1 className="page-title">About MathsHub XII</h1>
+        <p className="page-subtitle">A student-first platform for Class 12 mathematics excellence.</p>
+      </div>
+      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'1.5rem', marginBottom:'2rem' }}>
+        {[
+          { icon:'🎯', title:'Our Mission', desc:'To provide every Class 12 student with comprehensive, high-quality mathematics resources — completely free.' },
+          { icon:'📊', title:'By the Numbers', desc:`${STATS.totalQuestions}+ questions, ${STATS.chapters} chapters, ${STATS.yearsOfPYQ} years of PYQs, ${STATS.formulas}+ formulas — all in one place.` },
+          { icon:'🏆', title:'Quality First', desc:'Every question is verified by experienced teachers and aligned to the latest CBSE syllabus.' },
+          { icon:'🌐', title:'Always Free', desc:'This resource is and will always remain free for all students. Knowledge should have no price barrier.' },
+        ].map((item, i) => (
+          <div key={i} className="quick-card">
+            <div style={{ fontSize:'2.5rem', marginBottom:'0.75rem' }}>{item.icon}</div>
+            <div className="qc-title">{item.title}</div>
+            <div className="qc-desc">{item.desc}</div>
+          </div>
+        ))}
+      </div>
+      <div className="section-divider" />
+      <h2 style={{ fontWeight:800, fontSize:'1.5rem', color:'var(--text)', marginBottom:'0.5rem' }}>Our Team</h2>
+      <p style={{ color:'var(--text-muted)', marginBottom:'1.5rem', fontSize:'0.92rem' }}>Dedicated educators passionate about mathematics education.</p>
+      <div className="team-grid">
+        {team.map((m, i) => (
+          <div key={i} className="team-card">
+            <div className="team-avatar"><span style={{ fontSize:'2.5rem' }}>{m.emoji}</span></div>
+            <div style={{ fontWeight:700, color:'var(--text)', marginBottom:'0.35rem' }}>{m.name}</div>
+            <div style={{ fontSize:'0.85rem', color:'var(--text-muted)' }}>{m.role}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// CONTACT PAGE
+// ============================================================
+function ContactPage() {
+  const [form, setForm] = useState({ name:'', email:'', subject:'', message:'' });
+  const [submitted, setSubmitted] = useState(false);
+  return (
+    <div className="page-content">
+      <Breadcrumb items={[{ label:'Contact' }]} />
+      <div className="page-header">
+        <h1 className="page-title">📬 Contact Us</h1>
+        <p className="page-subtitle">Have a suggestion, found an error, or want to contribute? We'd love to hear from you.</p>
+      </div>
+      <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'2rem', alignItems:'start' }}>
+        <div>
+          <h3 style={{ fontWeight:700, marginBottom:'1.25rem', color:'var(--text)' }}>Get in Touch</h3>
+          {submitted ? (
+            <div style={{ background:'rgba(34,197,94,0.1)', border:'1px solid rgba(34,197,94,0.3)', borderRadius:'var(--radius-lg)', padding:'2rem', textAlign:'center' }}>
+              <div style={{ fontSize:'3rem', marginBottom:'1rem' }}>✅</div>
+              <div style={{ fontWeight:700, color:'var(--green-600)', fontSize:'1.1rem', marginBottom:'0.5rem' }}>Message Sent!</div>
+              <div style={{ color:'var(--text-muted)', fontSize:'0.9rem' }}>Thank you! We'll get back to you within 24 hours.</div>
+            </div>
+          ) : (
+            <form className="contact-form" onSubmit={e => { e.preventDefault(); setSubmitted(true); }}>
+              <div className="form-group">
+                <label className="form-label" htmlFor="contact-name">Name</label>
+                <input id="contact-name" className="form-input" placeholder="Your name" value={form.name} onChange={e => setForm({...form, name:e.target.value})} required />
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="contact-email">Email</label>
+                <input id="contact-email" type="email" className="form-input" placeholder="your@email.com" value={form.email} onChange={e => setForm({...form, email:e.target.value})} required />
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="contact-subject">Subject</label>
+                <input id="contact-subject" className="form-input" placeholder="Question correction, suggestion..." value={form.subject} onChange={e => setForm({...form, subject:e.target.value})} required />
+              </div>
+              <div className="form-group">
+                <label className="form-label" htmlFor="contact-message">Message</label>
+                <textarea id="contact-message" className="form-textarea" placeholder="Tell us more..." value={form.message} onChange={e => setForm({...form, message:e.target.value})} required />
+              </div>
+              <button type="submit" className="btn-primary" style={{ width:'100%', justifyContent:'center' }}>
+                <Icon name="send" size={16} /> Send Message
+              </button>
+            </form>
+          )}
+        </div>
+        <div>
+          <h3 style={{ fontWeight:700, marginBottom:'1.25rem', color:'var(--text)' }}>Quick Links</h3>
+          {[
+            { icon:'🐛', title:'Report an Error', desc:'Found a wrong answer or typo? Let us know so we can fix it.' },
+            { icon:'💡', title:'Suggest Content', desc:'Want more questions on a specific topic? We welcome suggestions.' },
+            { icon:'🤝', title:'Contribute', desc:'Are you an educator? Help us add more verified questions.' },
+            { icon:'📢', title:'Share Feedback', desc:'Tell us what you love or what could be better.' },
+          ].map((item, i) => (
+            <div key={i} style={{ background:'var(--bg-card)', border:'1px solid var(--border)', borderRadius:'var(--radius-lg)', padding:'1rem 1.25rem', marginBottom:'0.75rem', display:'flex', gap:'1rem' }}>
+              <span style={{ fontSize:'1.5rem' }}>{item.icon}</span>
+              <div>
+                <div style={{ fontWeight:600, color:'var(--text)', marginBottom:'0.2rem' }}>{item.title}</div>
+                <div style={{ fontSize:'0.85rem', color:'var(--text-muted)' }}>{item.desc}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============================================================
+// 404
+// ============================================================
+function NotFoundPage() {
+  const { navigate } = useRouter();
+  return (
+    <div className="page-content" style={{ textAlign:'center', paddingTop:'5rem' }}>
+      <div style={{ fontSize:'5rem', marginBottom:'1rem' }}>∫ 404</div>
+      <h1 style={{ fontSize:'2rem', fontWeight:800, color:'var(--text)', marginBottom:'0.75rem' }}>Page Not Found</h1>
+      <p style={{ color:'var(--text-muted)', marginBottom:'2rem' }}>This equation has no solution. Let's go back home.</p>
+      <button className="btn-primary" onClick={() => navigate('/')}><Icon name="home" size={16} /> Back to Home</button>
+    </div>
+  );
+}
+
+// ============================================================
+// ROOT APP
+// ============================================================
+function App() {
+  const { path } = useRouter();
+  const render = () => {
+    if (path === '/' || path === '') return <HomePage />;
+    if (path === '/ncert') return <NCERTIndex />;
+    if (path === '/ncert/mcq') return <NCERTMcqPage />;
+    if (path === '/ncert/casestudy') return <NCERTCaseStudyPage />;
+    if (path === '/ncert/assertion') return <NCERTAssertionPage />;
+    if (path === '/pyq') return <PYQIndex />;
+    if (path === '/pyq/mcq') return <PYQMcqPage />;
+    if (path === '/pyq/casestudy') return <PYQCaseStudyPage />;
+    if (path === '/pyq/assertion') return <PYQAssertionPage />;
+    if (path === '/curriculum') return <CurriculumIndex />;
+    if (path === '/curriculum/board') return <BoardPrepPage />;
+    if (path === '/curriculum/jee') return <JEEPrepPage />;
+    if (path === '/about') return <AboutPage />;
+    if (path === '/contact') return <ContactPage />;
+    return <NotFoundPage />;
+  };
+  return (
+    <div id="root-inner">
+      <Navbar />
+      <div className="main-wrapper">{render()}</div>
+      <Footer />
+    </div>
+  );
+}
+
+// ============================================================
+// MOUNT
+// ============================================================
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <ThemeProvider><Router><App /></Router></ThemeProvider>
+);
+  </script>
+</body>
+</html>
